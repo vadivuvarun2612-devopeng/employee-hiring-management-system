@@ -1,0 +1,27 @@
+$kind: http-request
+name: http://localhost:8080/api/employees
+description: ""
+url: http://localhost:8080/api/employees
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \  \"firstName\": \"Vadivu\",\r
+
+    \  \"lastName\": \"A\",\r
+
+    \  \"email\": \"vadivu@gmail.com\",\r
+
+    \  \"phone\": \"9876333210\",\r
+
+    \  \"department\": \"Devops\",\r
+
+    \  \"designation\": \"engineer\",\r
+
+    \  \"salary\": 45000,\r
+
+    \  \"status\": \"Active\"\r
+
+    }"
+order: 1785302716920
