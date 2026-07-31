@@ -1,12 +1,8 @@
-const Settings = () => {
+export default function Settings() {
   return (
-    <div>
-      <h1 className="text-3xl font-bold">Settings</h1>
-      <p className="mt-2 text-gray-600">
-        Configure application settings here.
-      </p>
+    <div className="p-6">
+      <h1 className="text-2xl font-bold">Settings</h1>
+      <p>Settings Page</p>
     </div>
   );
-};
-
-export default Settings;
+}

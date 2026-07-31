@@ -1,0 +1,45 @@
+version: '3.9'
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: employee-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Root@123
+      MYSQL_DATABASE: employee_db
+    ports:
+      - "3307:3306"
+    networks:
+      - employee-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: employee-backend:v1
+    container_name: employee-backend
+    depends_on:
+      - mysql
+    ports:
+      - "8084:8080"
+    networks:
+      - employee-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: employee-frontend:v1
+    container_name: employee-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    networks:
+      - employee-network
+
+networks:
+  employee-network:
+    driver: bridge
