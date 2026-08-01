@@ -15,7 +15,7 @@ pipeline {
 
             steps {
 
-                echo 'Checkout source code'
+                echo 'Checkout source code from GitHub'
 
             }
 
@@ -56,24 +56,11 @@ pipeline {
         }
 
 
-        stage('Docker Login') {
-
-            steps {
-
-                echo 'Docker Hub Login'
-
-                bat 'docker login -u vadivunila -p YOUR_PASSWORD'
-
-            }
-
-        }
-
-
         stage('Docker Push') {
 
             steps {
 
-                echo 'Pushing Docker Image'
+                echo 'Pushing Image to Docker Hub'
 
                 bat 'docker push %IMAGE_NAME%:%IMAGE_TAG%'
 
@@ -86,7 +73,7 @@ pipeline {
 
             steps {
 
-                echo 'Updating Kubernetes Deployment'
+                echo 'Updating Kubernetes Backend Deployment'
 
 
                 bat '''
@@ -99,11 +86,11 @@ pipeline {
         }
 
 
-        stage('Verify Deployment') {
+        stage('Verify Kubernetes') {
 
             steps {
 
-                echo 'Checking Kubernetes Status'
+                echo 'Checking Kubernetes Pods'
 
                 bat 'kubectl get pods'
 
@@ -117,16 +104,27 @@ pipeline {
 
     post {
 
+
         success {
 
-            echo 'CI/CD Pipeline Completed Successfully'
+            echo '''
+            =====================================
+            CI/CD PIPELINE SUCCESSFUL
+            Backend deployed to Kubernetes
+            =====================================
+            '''
 
         }
 
 
         failure {
 
-            echo 'CI/CD Pipeline Failed'
+            echo '''
+            =====================================
+            CI/CD PIPELINE FAILED
+            Check console output
+            =====================================
+            '''
 
         }
 
