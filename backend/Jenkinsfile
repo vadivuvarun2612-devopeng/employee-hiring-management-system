@@ -7,50 +7,129 @@ pipeline {
         IMAGE_TAG = "v${BUILD_NUMBER}"
     }
 
+
     stages {
 
+
         stage('Checkout') {
+
             steps {
-                echo 'Checking out source code'
-                checkout scm
+
+                echo 'Checkout source code'
+
             }
+
         }
+
 
         stage('Maven Build') {
+
             steps {
-                echo 'Building Spring Boot Application'
-                bat 'mvn clean package -DskipTests'
+
+                echo 'Building Spring Boot Backend'
+
+                dir('backend') {
+
+                    bat 'mvn clean package -DskipTests'
+
+                }
+
             }
+
         }
+
 
         stage('Docker Build') {
+
             steps {
+
                 echo 'Building Docker Image'
-                bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
+
+                dir('backend') {
+
+                    bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
+
+                }
+
             }
+
         }
+
+
+        stage('Docker Login') {
+
+            steps {
+
+                echo 'Docker Hub Login'
+
+                bat 'docker login -u vadivunila -p YOUR_PASSWORD'
+
+            }
+
+        }
+
 
         stage('Docker Push') {
+
             steps {
-                echo 'Pushing Image to Docker Hub'
+
+                echo 'Pushing Docker Image'
+
                 bat 'docker push %IMAGE_NAME%:%IMAGE_TAG%'
+
             }
+
         }
+
 
         stage('Kubernetes Deploy') {
+
             steps {
-                echo 'Deploying Backend to Kubernetes'
-                bat 'kubectl set image deployment/backend-deployment backend=%IMAGE_NAME%:%IMAGE_TAG%'
+
+                echo 'Updating Kubernetes Deployment'
+
+
+                bat '''
+                kubectl set image deployment/backend-deployment ^
+                backend=%IMAGE_NAME%:%IMAGE_TAG%
+                '''
+
             }
+
         }
+
+
+        stage('Verify Deployment') {
+
+            steps {
+
+                echo 'Checking Kubernetes Status'
+
+                bat 'kubectl get pods'
+
+            }
+
+        }
+
+
     }
 
+
     post {
+
         success {
+
             echo 'CI/CD Pipeline Completed Successfully'
+
         }
+
+
         failure {
-            echo 'Pipeline Failed'
+
+            echo 'CI/CD Pipeline Failed'
+
         }
+
     }
+
 }
